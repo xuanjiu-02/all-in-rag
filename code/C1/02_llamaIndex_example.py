@@ -1,26 +1,25 @@
 import os
 # os.environ['HF_ENDPOINT']='https://hf-mirror.com'
 from dotenv import load_dotenv
-from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings 
-from llama_index.llms.openai_like import OpenAILike
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from langchain_community.embeddings import DashScopeEmbeddings
+from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings
+from llama_index.llms.deepseek import DeepSeek
+from llama_index.embeddings.langchain import LangchainEmbedding
 
 load_dotenv()
 
-# 使用 AIHubmix
-Settings.llm = OpenAILike(
-    model="glm-4.7-flash-free",
+# 使用 DeepSeek
+Settings.llm = DeepSeek(
+    model="deepseek-v4-flash",
     api_key=os.getenv("DEEPSEEK_API_KEY"),
-    api_base="https://aihubmix.com/v1",
-    is_chat_model=True
+    api_base="https://api.deepseek.com",
 )
-
-# Settings.llm = OpenAI(
-#     model="deepseek-chat",
-#     api_key=os.getenv("DEEPSEEK_API_KEY"),
-#     api_base="https://api.deepseek.com"
-# )
-Settings.embed_model = HuggingFaceEmbedding("BAAI/bge-small-zh-v1.5")
+Settings.embed_model = LangchainEmbedding(
+    DashScopeEmbeddings(
+        model="text-embedding-v4",
+        dashscope_api_key=os.getenv("DASHSCOPE_API_KEY")
+    )
+)
 
 docs = SimpleDirectoryReader(input_files=["../../data/C1/markdown/easy-rl-chapter1.md"]).load_data()
 
